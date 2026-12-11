@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Authenticated patient profile and language preferences",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the patient"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Patient display name"
+        },
+        "email": {
+          "type": "string",
+          "description": "Patient email address"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional patient phone number"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "ta", "hi"],
+          "description": "Preferred UI language code (English, Tamil, Hindi)"
+        },
+        "city": {
+          "type": "string",
+          "description": "Patient city or neighborhood"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "fullName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Verified doctor directory entry with clinic coordinates, timings, fees, and rating aggregates",
+      "type": "object",
+      "properties": {
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of creator/seeder account"
+        },
+        "name": {
+          "type": "string",
+          "description": "Doctor full name"
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Medical specialty"
+        },
+        "qualification": {
+          "type": "string",
+          "description": "Degrees and medical qualifications"
+        },
+        "experienceYears": {
+          "type": "integer",
+          "description": "Years of clinical experience"
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "Medical council registration number"
+        },
+        "clinicName": {
+          "type": "string",
+          "description": "Clinic or hospital name"
+        },
+        "clinicAddress": {
+          "type": "string",
+          "description": "Clinic street address"
+        },
+        "city": {
+          "type": "string",
+          "description": "Clinic city"
+        },
+        "timings": {
+          "type": "string",
+          "description": "Clinic consultation timings"
+        },
+        "consultationFee": {
+          "type": "integer",
+          "description": "Consultation fee in INR"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Clinic latitude"
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Clinic longitude"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether medical registration is verified"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether doctor is active in directory"
+        },
+        "ratingSum": {
+          "type": "number",
+          "description": "Cumulative sum of ratings"
+        },
+        "reviewCount": {
+          "type": "integer",
+          "description": "Total number of verified reviews"
+        },
+        "languagesSpoken": {
+          "type": "array",
+          "description": "Languages spoken by the doctor"
+        },
+        "availableSlots": {
+          "type": "array",
+          "description": "Daily consultation slot labels"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "createdByUid",
+        "name",
+        "specialty",
+        "qualification",
+        "experienceYears",
+        "registrationNumber",
+        "clinicName",
+        "clinicAddress",
+        "city",
+        "timings",
+        "consultationFee",
+        "latitude",
+        "longitude",
+        "verified",
+        "active",
+        "ratingSum",
+        "reviewCount",
+        "languagesSpoken",
+        "availableSlots",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment booking tied to a unique slot lock",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "description": "Authenticated patient UID"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Patient name"
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "Doctor document ID"
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Doctor display name"
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Doctor specialty"
+        },
+        "clinicName": {
+          "type": "string",
+          "description": "Clinic name"
+        },
+        "clinicAddress": {
+          "type": "string",
+          "description": "Clinic address"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Appointment date YYYY-MM-DD"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Selected time slot label"
+        },
+        "slotLockId": {
+          "type": "string",
+          "description": "Deterministic slot lock ID"
+        },
+        "consultationFee": {
+          "type": "integer",
+          "description": "Fee at time of booking"
+        },
+        "symptomNote": {
+          "type": "string",
+          "description": "Optional symptom note"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "COMPLETED", "CANCELLED"],
+          "description": "Appointment lifecycle state"
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Whether verified review has been posted"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "patientId",
+        "patientName",
+        "doctorId",
+        "doctorName",
+        "specialty",
+        "clinicName",
+        "clinicAddress",
+        "dateKey",
+        "timeSlot",
+        "slotLockId",
+        "consultationFee",
+        "status",
+        "reviewed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Atomic slot lock document preventing double booking per doctor, date, and time slot",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "slotKey": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "patientId": { "type": "string" },
+        "appointmentId": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["doctorId", "dateKey", "slotKey", "timeSlot", "patientId", "appointmentId", "createdAt"]
+    },
+    "DoctorReview": {
+      "title": "DoctorReview",
+      "description": "Verified patient review linked 1:1 to a completed appointment",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "verifiedBooking": { "type": "boolean" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "appointmentId",
+        "doctorId",
+        "patientId",
+        "patientName",
+        "rating",
+        "comment",
+        "verifiedBooking",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/patients/{userId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Private patient profile documents keyed by Auth UID"
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Doctor directory documents"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient appointment bookings"
+    },
+    "/slot_locks/{slotLockId}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "Slot reservation locks preventing double booking"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/DoctorReview" },
+      "description": "Verified patient reviews for completed appointments"
+    }
+  }
+}

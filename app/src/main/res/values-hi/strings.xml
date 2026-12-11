@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MediFind</string>
+    <string name="emergency_disclaimer">यह आपातकालीन सेवा नहीं है। आपात स्थिति में 108 / 112 पर कॉल करें।</string>
+</resources>

@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPatient(data) {
+      return data.keys().hasAll(['userId', 'fullName', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'preferredLanguage', 'city', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.preferredLanguage in ['en', 'ta', 'hi'] &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 24)) &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidDoctor(data) {
+      return data.keys().hasAll([
+               'createdByUid', 'name', 'specialty', 'qualification', 'experienceYears',
+               'registrationNumber', 'clinicName', 'clinicAddress', 'city', 'timings',
+               'consultationFee', 'latitude', 'longitude', 'verified', 'active',
+               'ratingSum', 'reviewCount', 'languagesSpoken', 'availableSlots',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'createdByUid', 'name', 'specialty', 'qualification', 'experienceYears',
+               'registrationNumber', 'clinicName', 'clinicAddress', 'city', 'timings',
+               'consultationFee', 'latitude', 'longitude', 'verified', 'active',
+               'ratingSum', 'reviewCount', 'languagesSpoken', 'availableSlots',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 60 &&
+             data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 120 &&
+             data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 70 &&
+             data.registrationNumber is string && data.registrationNumber.size() >= 3 && data.registrationNumber.size() <= 40 &&
+             data.clinicName is string && data.clinicName.size() >= 2 && data.clinicName.size() <= 100 &&
+             data.clinicAddress is string && data.clinicAddress.size() >= 4 && data.clinicAddress.size() <= 200 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.timings is string && data.timings.size() >= 4 && data.timings.size() <= 120 &&
+             data.consultationFee is int && data.consultationFee >= 0 && data.consultationFee <= 50000 &&
+             (data.latitude is float || data.latitude is int) && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             (data.longitude is float || data.longitude is int) && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.verified is bool &&
+             data.active is bool &&
+             (data.ratingSum is float || data.ratingSum is int) && data.ratingSum >= 0 && data.ratingSum <= 5000000 &&
+             data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 1000000 &&
+             data.languagesSpoken is list && data.languagesSpoken.size() <= 8 && (data.languagesSpoken.size() == 0 || data.languagesSpoken[0] is string) &&
+             data.availableSlots is list && data.availableSlots.size() <= 12 && (data.availableSlots.size() == 0 || data.availableSlots[0] is string) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll([
+               'patientId', 'patientName', 'doctorId', 'doctorName', 'specialty',
+               'clinicName', 'clinicAddress', 'dateKey', 'timeSlot', 'slotLockId',
+               'consultationFee', 'status', 'reviewed', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'patientId', 'patientName', 'doctorId', 'doctorName', 'specialty',
+               'clinicName', 'clinicAddress', 'dateKey', 'timeSlot', 'slotLockId',
+               'consultationFee', 'symptomNote', 'status', 'reviewed', 'createdAt', 'updatedAt'
+             ]) &&
+             data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 128 &&
+             data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 80 &&
+             isValidId(data.doctorId) &&
+             data.doctorName is string && data.doctorName.size() >= 2 && data.doctorName.size() <= 100 &&
+             data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 60 &&
+             data.clinicName is string && data.clinicName.size() >= 2 && data.clinicName.size() <= 100 &&
+             data.clinicAddress is string && data.clinicAddress.size() >= 4 && data.clinicAddress.size() <= 200 &&
+             data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.timeSlot is string && data.timeSlot.size() >= 4 && data.timeSlot.size() <= 20 &&
+             isValidId(data.slotLockId) &&
+             data.consultationFee is int && data.consultationFee >= 0 && data.consultationFee <= 50000 &&
+             (!('symptomNote' in data) || (data.symptomNote is string && data.symptomNote.size() <= 250)) &&
+             data.status in ['CONFIRMED', 'COMPLETED', 'CANCELLED'] &&
+             data.reviewed is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidSlotLock(data) {
+      return data.keys().hasAll(['doctorId', 'dateKey', 'slotKey', 'timeSlot', 'patientId', 'appointmentId', 'createdAt']) &&
+             data.keys().hasOnly(['doctorId', 'dateKey', 'slotKey', 'timeSlot', 'patientId', 'appointmentId', 'createdAt']) &&
+             isValidId(data.doctorId) &&
+             data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             isValidId(data.slotKey) &&
+             data.timeSlot is string && data.timeSlot.size() >= 4 && data.timeSlot.size() <= 20 &&
+             data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 128 &&
+             isValidId(data.appointmentId) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['appointmentId', 'doctorId', 'patientId', 'patientName', 'rating', 'comment', 'verifiedBooking', 'createdAt']) &&
+             data.keys().hasOnly(['appointmentId', 'doctorId', 'patientId', 'patientName', 'rating', 'comment', 'verifiedBooking', 'createdAt']) &&
+             isValidId(data.appointmentId) &&
+             isValidId(data.doctorId) &&
+             data.patientId is string && data.patientId.size() >= 1 && data.patientId.size() <= 128 &&
+             data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 80 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() >= 3 && data.comment.size() <= 500 &&
+             data.verifiedBooking is bool &&
+             data.createdAt is timestamp;
+    }
+
+    // 1. Patients collection (strict owner-only PII isolation)
+    match /patients/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       isValidPatient(incoming()) &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidPatient(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'phone', 'preferredLanguage', 'city', 'updatedAt']);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 2. Doctors directory collection
+    match /doctors/{doctorId} {
+      allow get: if isSignedIn() && isValidId(doctorId);
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(doctorId) &&
+                       isValidDoctor(incoming()) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().active == true &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(doctorId) &&
+                       isValidDoctor(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['ratingSum', 'reviewCount', 'updatedAt']) &&
+                           incoming().reviewCount == existing().reviewCount + 1 &&
+                           incoming().ratingSum >= existing().ratingSum + 1 &&
+                           incoming().ratingSum <= existing().ratingSum + 5
+                         ) ||
+                         (
+                           existing().createdByUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['consultationFee', 'timings', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // 3. Appointments collection (patient-isolated + atomic slot lock)
+    match /appointments/{appointmentId} {
+      allow get: if isSignedIn() && isValidId(appointmentId) && existing().patientId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.patientId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+                       isValidId(appointmentId) &&
+                       isValidAppointment(incoming()) &&
+                       incoming().patientId == request.auth.uid &&
+                       incoming().status == 'CONFIRMED' &&
+                       incoming().reviewed == false &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt <= request.time &&
+                       exists(/databases/$(database)/documents/doctors/$(incoming().doctorId)) &&
+                       existsAfter(/databases/$(database)/documents/slot_locks/$(incoming().slotLockId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(appointmentId) &&
+                       isValidAppointment(incoming()) &&
+                       existing().patientId == request.auth.uid &&
+                       incoming().patientId == existing().patientId &&
+                       incoming().doctorId == existing().doctorId &&
+                       incoming().slotLockId == existing().slotLockId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         (
+                           existing().status == 'CONFIRMED' &&
+                           incoming().status in ['COMPLETED', 'CANCELLED'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status == 'COMPLETED' &&
+                           incoming().status == 'COMPLETED' &&
+                           existing().reviewed == false &&
+                           incoming().reviewed == true &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['reviewed', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    // 4. Slot locks collection (prevents double booking)
+    match /slot_locks/{slotLockId} {
+      allow get: if isSignedIn() && isValidId(slotLockId);
+      allow list: if isSignedIn() && resource.data.doctorId is string;
+
+      allow create: if isSignedIn() &&
+                       isValidId(slotLockId) &&
+                       isValidSlotLock(incoming()) &&
+                       slotLockId == incoming().doctorId + '_' + incoming().dateKey + '_' + incoming().slotKey &&
+                       incoming().patientId == request.auth.uid &&
+                       incoming().createdAt <= request.time &&
+                       existsAfter(/databases/$(database)/documents/appointments/$(incoming().appointmentId));
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(slotLockId) && existing().patientId == request.auth.uid;
+    }
+
+    // 5. Reviews collection (verified feedback only from completed appointments)
+    match /reviews/{reviewId} {
+      allow get: if isSignedIn() && isValidId(reviewId) && existing().verifiedBooking == true;
+      allow list: if isSignedIn() && resource.data.verifiedBooking == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(reviewId) &&
+                       reviewId == incoming().appointmentId &&
+                       isValidReview(incoming()) &&
+                       incoming().patientId == request.auth.uid &&
+                       incoming().verifiedBooking == true &&
+                       incoming().createdAt <= request.time &&
+                       exists(/databases/$(database)/documents/appointments/$(incoming().appointmentId)) &&
+                       get(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.patientId == request.auth.uid &&
+                       get(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.doctorId == incoming().doctorId &&
+                       get(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.status == 'COMPLETED';
+
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MediFind",
+  "description": "Multilingual doctor finder app (Tamil, English, Hindi) with nearby GPS discovery, symptom-to-specialist search, transparent doctor ranking, slot-safe booking, and verified patient reviews.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
